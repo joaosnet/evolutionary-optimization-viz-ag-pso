@@ -60,6 +60,14 @@ const ArrayUtils = {
         return arr.reduce((minIdx, val, idx, array) => val < array[minIdx] ? idx : minIdx, 0);
     },
 
+    // Parse a numeric option. Unlike `parseFloat(x || fallback)`, a legitimate 0
+    // is kept; the fallback is used only for missing or non-numeric input.
+    toNumber(value, fallback) {
+        if (value === null || value === undefined || value === '') return fallback;
+        const n = typeof value === 'number' ? value : parseFloat(value);
+        return Number.isFinite(n) ? n : fallback;
+    },
+
     // Random integer in range [0, max)
     randInt(max) {
         return Math.floor(Math.random() * max);
@@ -187,7 +195,7 @@ class OptimizationAlgorithm {
         this.popSize = populationSize;
         this.dim = dimensions;
         this.optimizationMode = this._normalizeMode(options.optimizationMode || 'max');
-        this.targetValue = parseFloat(options.targetValue || 0.0);
+        this.targetValue = ArrayUtils.toNumber(options.targetValue, 0.0);
         this.bestSolution = null;
         this.bestObjective = this._initialBestObjective();
         this.bestScore = this._initialBestScore();
@@ -195,7 +203,8 @@ class OptimizationAlgorithm {
         this.iteration = 0;
 
         // Convergence detection
-        this.convergenceThreshold = parseFloat(options.convergenceThreshold || 1e-6);
+        // A threshold of 0 disables convergence detection (improvement < 0 never holds)
+        this.convergenceThreshold = ArrayUtils.toNumber(options.convergenceThreshold, 1e-6);
         this.convergenceWindow = parseInt(options.convergenceWindow || 20);
         this.scoreHistory = [];
         this.converged = false;

@@ -320,6 +320,13 @@ class PdfLayout {
 //  Data Collector — coleta dados do DOM e das instâncias
 // =============================================================================
 
+// Lê um parâmetro numérico do DOM preservando o valor 0 (slider no mínimo);
+// usa o padrão apenas quando o controle não existe ou não é numérico.
+function reportNumericParam(id, fallback) {
+    const n = parseFloat(document.getElementById(id)?.value);
+    return Number.isFinite(n) ? n : fallback;
+}
+
 function collectReportData() {
     const enabled = getEnabledAlgorithms();
     const enabledKeys = getEnabledKeys();
@@ -389,13 +396,13 @@ function collectReportData() {
         enabledKeys,
         params: {
             pop_size: parseInt(document.getElementById('pop_size')?.value) || 50,
-            ag_mutation: parseFloat(document.getElementById('ag_mutation')?.value) || 0.01,
-            ag_crossover: parseFloat(document.getElementById('ag_crossover')?.value) || 0.7,
-            pso_w: parseFloat(document.getElementById('pso_w')?.value) || 0.5,
-            pso_c1: parseFloat(document.getElementById('pso_c1')?.value) || 1.5,
-            pso_c2: parseFloat(document.getElementById('pso_c2')?.value) || 1.5,
-            ed_f: parseFloat(document.getElementById('ed_f')?.value) || 0.8,
-            ed_cr: parseFloat(document.getElementById('ed_cr')?.value) || 0.9,
+            ag_mutation: reportNumericParam('ag_mutation', 0.01),
+            ag_crossover: reportNumericParam('ag_crossover', 0.7),
+            pso_w: reportNumericParam('pso_w', 0.5),
+            pso_c1: reportNumericParam('pso_c1', 1.5),
+            pso_c2: reportNumericParam('pso_c2', 1.5),
+            ed_f: reportNumericParam('ed_f', 0.8),
+            ed_cr: reportNumericParam('ed_cr', 0.9),
             optimization_mode: getOptimizationMode(),
             target_value: getTargetValue(),
             function_expr: currentExpression,

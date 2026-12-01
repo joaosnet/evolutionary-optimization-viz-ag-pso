@@ -741,6 +741,15 @@ function getBounds() {
 }
 
 /**
+ * Read a numeric control value. Keeps a legitimate 0 (e.g. a slider dragged to
+ * its minimum) and only falls back when the control is missing or not numeric.
+ */
+function readNumericInput(id, fallback) {
+    const n = parseFloat(document.getElementById(id)?.value);
+    return Number.isFinite(n) ? n : fallback;
+}
+
+/**
  * Initialize algorithm instances with current parameters
  */
 function initAlgorithms() {
@@ -754,8 +763,8 @@ function initAlgorithms() {
     const convergenceWindow = parseInt(document.getElementById('convergence_window')?.value) || 20;
 
     const gaOptions = {
-        mutationRate: parseFloat(document.getElementById('ag_mutation')?.value) || 0.01,
-        crossoverRate: parseFloat(document.getElementById('ag_crossover')?.value) || 0.7,
+        mutationRate: readNumericInput('ag_mutation', 0.01),
+        crossoverRate: readNumericInput('ag_crossover', 0.7),
         optimizationMode: getOptimizationMode(),
         targetValue: getTargetValue(),
         convergenceThreshold: convergenceEnabled ? convergenceThreshold : 0,
@@ -763,9 +772,9 @@ function initAlgorithms() {
     };
 
     const psoOptions = {
-        w: parseFloat(document.getElementById('pso_w')?.value) || 0.5,
-        c1: parseFloat(document.getElementById('pso_c1')?.value) || 1.5,
-        c2: parseFloat(document.getElementById('pso_c2')?.value) || 1.5,
+        w: readNumericInput('pso_w', 0.5),
+        c1: readNumericInput('pso_c1', 1.5),
+        c2: readNumericInput('pso_c2', 1.5),
         optimizationMode: getOptimizationMode(),
         targetValue: getTargetValue(),
         convergenceThreshold: convergenceEnabled ? convergenceThreshold : 0,
@@ -773,8 +782,8 @@ function initAlgorithms() {
     };
 
     const edOptions = {
-        F: parseFloat(document.getElementById('ed_f')?.value) || 0.8,
-        CR: parseFloat(document.getElementById('ed_cr')?.value) || 0.9,
+        F: readNumericInput('ed_f', 0.8),
+        CR: readNumericInput('ed_cr', 0.9),
         optimizationMode: getOptimizationMode(),
         targetValue: getTargetValue(),
         convergenceThreshold: convergenceEnabled ? convergenceThreshold : 0,

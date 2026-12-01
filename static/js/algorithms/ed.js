@@ -7,8 +7,8 @@ class DifferentialEvolution extends OptimizationAlgorithm {
     constructor(func, bounds, populationSize = 50, dimensions = 2, options = {}) {
         super(func, bounds, populationSize, dimensions, options);
 
-        this.F = parseFloat(options.F || 0.8);    // Scaling factor (differential weight)
-        this.CR = parseFloat(options.CR || 0.9);   // Crossover rate
+        this.F = ArrayUtils.toNumber(options.F, 0.8);    // Scaling factor (differential weight)
+        this.CR = ArrayUtils.toNumber(options.CR, 0.9);  // Crossover rate
 
         // Initialize population randomly within bounds
         const lowBounds = bounds.map(b => b[0]);
