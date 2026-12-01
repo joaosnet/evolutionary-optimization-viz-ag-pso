@@ -62,6 +62,86 @@ describe('ArrayUtils', () => {
         expect(ArrayUtils.clip(-5, 0, 10)).toBe(0);
         expect(ArrayUtils.clip(5, 0, 10)).toBe(5);
     });
+
+    test('toNumber keeps zero and parses numeric strings', () => {
+        expect(ArrayUtils.toNumber(0, 0.5)).toBe(0);
+        expect(ArrayUtils.toNumber('0', 0.5)).toBe(0);
+        expect(ArrayUtils.toNumber('1.25', 0.5)).toBe(1.25);
+        expect(ArrayUtils.toNumber(-2, 0.5)).toBe(-2);
+    });
+
+    test('toNumber falls back on missing or invalid input', () => {
+        expect(ArrayUtils.toNumber(undefined, 0.5)).toBe(0.5);
+        expect(ArrayUtils.toNumber(null, 0.5)).toBe(0.5);
+        expect(ArrayUtils.toNumber('', 0.5)).toBe(0.5);
+        expect(ArrayUtils.toNumber('abc', 0.5)).toBe(0.5);
+        expect(ArrayUtils.toNumber(NaN, 0.5)).toBe(0.5);
+    });
+});
+
+describe('Zero-valued hyperparameters are respected', () => {
+    test('GA accepts mutationRate = 0 and crossoverRate = 0', () => {
+        const ga = new GeneticAlgorithm(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, {
+            ...BASE_OPTIONS, mutationRate: 0, crossoverRate: 0
+        });
+        expect(ga.mutationRate).toBe(0);
+        expect(ga.crossoverRate).toBe(0);
+    });
+
+    test('GA without crossover or mutation only copies existing individuals', () => {
+        const ga = new GeneticAlgorithm(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, {
+            ...BASE_OPTIONS, mutationRate: 0, crossoverRate: 0
+        });
+        const before = new Set(ga.population.map(ind => ind.join(',')));
+        for (let i = 0; i < 5; i++) ga.step();
+        ga.population.forEach(ind => {
+            expect(before.has(ind.join(','))).toBe(true);
+        });
+    });
+
+    test('PSO accepts w = 0, c1 = 0, c2 = 0', () => {
+        const pso = new ParticleSwarmOptimization(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, {
+            ...BASE_OPTIONS, w: 0, c1: 0, c2: 0
+        });
+        expect(pso.w).toBe(0);
+        expect(pso.c1).toBe(0);
+        expect(pso.c2).toBe(0);
+        // With all coefficients at zero, velocities stay zero and particles do not move
+        const before = pso.population.map(p => [...p]);
+        pso.step();
+        expect(pso.population).toEqual(before);
+    });
+
+    test('DE accepts F = 0 and CR = 0', () => {
+        const ed = new DifferentialEvolution(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, {
+            ...BASE_OPTIONS, F: 0, CR: 0
+        });
+        expect(ed.F).toBe(0);
+        expect(ed.CR).toBe(0);
+    });
+
+    test('defaults still apply when options are omitted', () => {
+        const ga = new GeneticAlgorithm(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, BASE_OPTIONS);
+        const pso = new ParticleSwarmOptimization(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, BASE_OPTIONS);
+        const ed = new DifferentialEvolution(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, BASE_OPTIONS);
+        expect(ga.mutationRate).toBe(0.01);
+        expect(ga.crossoverRate).toBe(0.7);
+        expect(pso.w).toBe(0.5);
+        expect(pso.c1).toBe(1.5);
+        expect(pso.c2).toBe(1.5);
+        expect(ed.F).toBe(0.8);
+        expect(ed.CR).toBe(0.9);
+    });
+
+    test('convergenceThreshold = 0 disables convergence detection', () => {
+        const ga = new GeneticAlgorithm(sphereFunction, TEST_BOUNDS, POP_SIZE, DIMS, {
+            ...BASE_OPTIONS, convergenceThreshold: 0, convergenceWindow: 5
+        });
+        ga.scoreHistory = [1.0, 1.0, 1.0, 1.0];
+        ga.bestScore = 1.0;
+        expect(ga.checkConvergence()).toBe(false);
+        expect(ga.converged).toBe(false);
+    });
 });
 
 describe('GeneticAlgorithm', () => {

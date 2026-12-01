@@ -7,9 +7,9 @@ class ParticleSwarmOptimization extends OptimizationAlgorithm {
     constructor(func, bounds, populationSize = 50, dimensions = 2, options = {}) {
         super(func, bounds, populationSize, dimensions, options);
 
-        this.w = parseFloat(options.w || 0.5);   // Inertia weight
-        this.c1 = parseFloat(options.c1 || 1.5); // Cognitive (personal best) weight
-        this.c2 = parseFloat(options.c2 || 1.5); // Social (global best) weight
+        this.w = ArrayUtils.toNumber(options.w, 0.5);   // Inertia weight
+        this.c1 = ArrayUtils.toNumber(options.c1, 1.5); // Cognitive (personal best) weight
+        this.c2 = ArrayUtils.toNumber(options.c2, 1.5); // Social (global best) weight
 
         // Initialize particles
         const lowBounds = bounds.map(b => b[0]);

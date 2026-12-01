@@ -7,8 +7,8 @@ class GeneticAlgorithm extends OptimizationAlgorithm {
     constructor(func, bounds, populationSize = 50, dimensions = 2, options = {}) {
         super(func, bounds, populationSize, dimensions, options);
 
-        this.mutationRate = parseFloat(options.mutationRate || 0.01);
-        this.crossoverRate = parseFloat(options.crossoverRate || 0.7);
+        this.mutationRate = ArrayUtils.toNumber(options.mutationRate, 0.01);
+        this.crossoverRate = ArrayUtils.toNumber(options.crossoverRate, 0.7);
 
         // Initialize population randomly within bounds
         const lowBounds = bounds.map(b => b[0]);
